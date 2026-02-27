@@ -308,5 +308,7 @@ def admin_officers():
     return render_template('admin_officers.html',
         officers=User.query.filter_by(role='officer').order_by(User.created_at.desc()).all())
 
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+if __name__ == '__main__':
+    import os
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=False)
