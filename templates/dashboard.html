@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block topbar_chips %}
+  {% set high_risk = risk_records | selectattr('risk_level','equalto','High') | list %}
+  {% if high_risk %}
+  <span class="chip chip-warn">⚠️ {{ high_risk|length }} Risk Zone{{ 's' if high_risk|length > 1 }}</span>
+  {% endif %}
+{% endblock %}
+
+{% block extra_style %}
+<style>
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:8px}
+.bar-grp{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.bar-stack{width:100%;display:flex;gap:2px;align-items:flex-end;height:105px}
+.bar{flex:1;border-radius:3px 3px 0 0;min-height:4px}
+.bar.bh{background:var(--g400)}.bar.ba{background:var(--warn)}
+.bar-lbl{font-size:9.5px;color:var(--gray400);font-weight:500}
+.legend{display:flex;gap:14px;margin-top:12px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--gray500)}
+.leg-dot{width:9px;height:9px;border-radius:2px}
+.donut-wrap{display:flex;flex-direction:column;align-items:center;padding:6px 0}
+.donut-stats{display:flex;gap:20px;margin-top:12px}
+.dn-stat{text-align:center}
+.dn-val{font-family:'Playfair Display',serif;font-size:20px;color:var(--g800)}
+.dn-lbl{font-size:10.5px;color:var(--gray400);margin-top:1px}
+.tl-item{display:flex;gap:12px;padding-bottom:16px;position:relative}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{width:9px;height:9px;border-radius:50%;background:var(--g400);margin-top:4px;flex-shrink:0;z-index:1}
+.tl-item::before{content:'';position:absolute;left:4px;top:12px;bottom:0;width:1px;background:var(--gray200)}
+.tl-item:last-child::before{display:none}
+.tl-date{font-size:10.5px;color:var(--gray400);margin-bottom:1px}
+.tl-text{font-size:12.5px;color:var(--gray700)}
+.chb{height:5px;background:var(--gray200);border-radius:3px;overflow:hidden;width:70px;display:inline-block;vertical-align:middle;margin-right:5px}
+.chb-f{height:100%;border-radius:3px}
+</style>
+{% endblock %}
+
+{% block content %}
+{% set high_risk = risk_records | selectattr('risk_level','equalto','High') | list %}
+{% if high_risk %}
+<div class="alert alert-w"><span style="font-size:15px;flex-shrink:0">⚠️</span><div><strong>High Risk Detected</strong> — {{ high_risk[0].sector }} shows {{ high_risk[0].abnormal_pct }}% abnormal leaf patterns. Field validation recommended.</div></div>
+{% endif %}
+
+<!-- STAT CARDS -->
+<div class="stats-row">
+  <div class="stat-card sc-green"><div class="stat-ico ico-green">🌿</div><div class="stat-val">{{ healthy_pct }}%</div><div class="stat-lbl">Overall Healthy Rate</div></div>
+  <div class="stat-card sc-warn"><div class="stat-ico ico-warn">⚠️</div><div class="stat-val">{{ abnormal_pct }}%</div><div class="stat-lbl">Abnormal Rate</div></div>
+  <div class="stat-card sc-amber"><div class="stat-ico ico-amber">📷</div><div class="stat-val">{{ total_images }}</div><div class="stat-lbl">Images Analyzed</div></div>
+  <div class="stat-card sc-dark"><div class="stat-ico ico-dark">📍</div><div class="stat-val">{{ high_risk|length }}</div><div class="stat-lbl">Active Risk Zones</div></div>
+</div>
+
+<!-- CHART + DONUT -->
+<div class="g64">
+  <div class="card">
+    <div class="card-head"><span class="card-title">Monthly Health Summary</span></div>
+    <div class="card-body">
+      <div class="bar-chart" id="bar-chart"></div>
+      <div class="legend">
+        <div class="leg-item"><span class="leg-dot" style="background:var(--g400)"></span>Healthy</div>
+        <div class="leg-item"><span class="leg-dot" style="background:var(--warn)"></span>Abnormal</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">This Month's Status</span></div>
+    <div class="card-body">
+      <div class="donut-wrap">
+        {% set circ = 226 %}
+        {% set h_arc = (healthy_pct / 100 * circ) | round(1) %}
+        {% set a_arc = (abnormal_pct / 100 * circ) | round(1) %}
+        <svg viewBox="0 0 100 100" style="width:120px;height:120px">
+          <circle cx="50" cy="50" r="36" fill="none" stroke="var(--gray200)" stroke-width="11"/>
+          <circle cx="50" cy="50" r="36" fill="none" stroke="var(--g400)" stroke-width="11" stroke-dasharray="{{ h_arc }} {{ circ - h_arc }}" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+          <circle cx="50" cy="50" r="36" fill="none" stroke="var(--warn)" stroke-width="11" stroke-dasharray="{{ a_arc }} {{ circ - a_arc }}" stroke-linecap="round" stroke-dashoffset="-{{ h_arc }}" transform="rotate(-90 50 50)"/>
+          <text x="50" y="47" text-anchor="middle" dominant-baseline="middle" font-family="Playfair Display" font-size="15" fill="var(--g800)">{{ healthy_pct }}%</text>
+          <text x="50" y="57" text-anchor="middle" font-size="7" fill="var(--gray400)">Healthy</text>
+        </svg>
+        <div class="donut-stats">
+          <div class="dn-stat"><div class="dn-val" style="color:var(--g400)">{{ total_healthy }}</div><div class="dn-lbl">Healthy</div></div>
+          <div class="dn-stat"><div class="dn-val" style="color:var(--warn)">{{ total_abnormal }}</div><div class="dn-lbl">Abnormal</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RISK TABLE + ACTIVITY -->
+<div class="g64">
+  <div class="card">
+    <div class="card-head"><span class="card-title">Risk Zone Summary</span><a href="{{ url_for('records') }}" class="btn btn-o btn-s">View All</a></div>
+    <div class="card-body" style="padding-top:0">
+      <table class="tbl">
+        <thead><tr><th>Sector</th><th>Images</th><th>Healthy</th><th>Abnormal</th><th>Risk</th></tr></thead>
+        <tbody>
+          {% for r in risk_records %}
+          <tr>
+            <td><strong>{{ r.sector }}</strong></td>
+            <td>{{ r.total_images }}</td>
+            <td style="color:var(--g500);font-weight:600">{{ r.healthy_pct }}%</td>
+            <td style="color:var(--warn);font-weight:600">{{ r.abnormal_pct }}%</td>
+            <td><span class="badge {{ 'b-high' if r.risk_level == 'High' else 'b-med' if r.risk_level == 'Medium' else 'b-low' }}">{{ r.risk_level }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="text-align:center;color:var(--gray400);padding:20px">No records yet. Start capturing images!</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><span class="card-title">Recent Activity</span></div>
+    <div class="card-body">
+      {% if records %}
+      <div>
+        {% for r in records %}
+        <div class="tl-item">
+          <div class="tl-dot" style="background:{{ 'var(--warn)' if r.risk_level == 'High' else 'var(--g400)' }}"></div>
+          <div>
+            <div class="tl-date">{{ r.captured_at.strftime('%b %d, %Y · %I:%M %p') }}</div>
+            <div class="tl-text">{{ r.total_images }} images — {{ r.sector }} ({{ r.risk_level }} Risk)</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div style="text-align:center;padding:30px;color:var(--gray400)">No activity yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- SECTOR HEALTH OVERVIEW -->
+{% if risk_records %}
+<div class="card">
+  <div class="card-head"><span class="card-title">Sector Health Overview</span></div>
+  <div class="card-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px 36px">
+      {% for r in risk_records %}
+      <div class="prog-wrap">
+        <div class="prog-top">
+          <span>{{ r.sector }}</span>
+          <span style="color:{{ 'var(--warn)' if r.risk_level == 'High' else 'var(--amber)' if r.risk_level == 'Medium' else 'var(--g500)' }};font-weight:600">{{ r.healthy_pct }}%</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill {{ 'pf-w' if r.risk_level == 'High' else 'pf-a' if r.risk_level == 'Medium' else 'pf-g' }}" style="width:{{ r.healthy_pct }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const monthly = {{ monthly | tojson }};
+const months  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const chart   = document.getElementById('bar-chart');
+const max     = 105;
+months.forEach(m => {
+  const d = monthly[m];
+  if (!d) return;
+  const t  = d.healthy + d.abnormal || 1;
+  const hp = Math.round(d.healthy  / t * 100);
+  const ap = Math.round(d.abnormal / t * 100);
+  const hPx = Math.round(hp / 100 * max);
+  const aPx = Math.round(ap / 100 * max);
+  chart.innerHTML += `<div class="bar-grp"><div class="bar-stack"><div class="bar bh" style="height:${hPx}px" title="Healthy ${hp}%"></div><div class="bar ba" style="height:${aPx}px" title="Abnormal ${ap}%"></div></div><span class="bar-lbl">${m}</span></div>`;
+});
+if (!chart.innerHTML) chart.innerHTML = '<div style="width:100%;text-align:center;color:var(--gray400);font-size:12px;align-self:center">No data yet</div>';
+</script>
+{% endblock %}

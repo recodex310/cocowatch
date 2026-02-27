@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CocoWatch – {% block title %}{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --g900:#0d2b1a;--g800:#1a4731;--g700:#1f5c3e;--g600:#2d6a4f;
+  --g500:#40916c;--g400:#52b788;--g300:#74c69d;--g200:#b7e4c7;
+  --g100:#d8f3dc;--g50:#f0faf2;
+  --warn:#e76f51;--warn-l:#fde8e2;--warn-d:#b94a32;
+  --amber:#f4a261;--amber-l:#fef3e2;
+  --white:#fff;--gray50:#f7f8f7;--gray100:#eef0ee;
+  --gray200:#dde1dd;--gray300:#c2c9c2;--gray400:#9aaa9b;
+  --gray500:#6b7b6c;--gray700:#374038;--gray900:#1c221d;
+  --sidebar:240px;--topbar:62px;
+  --r:10px;--r-lg:16px;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+  --sh-lg:0 8px 40px rgba(0,0,0,.14);
+  --tr:.2s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--gray50);color:var(--gray900);min-height:100vh;display:flex}
+h1,h2,h3{font-family:'Playfair Display',serif}
+button,input,select,textarea{font-family:'Outfit',sans-serif}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--g800);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.sidebar-logo{padding:22px 18px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.logo-mark{width:38px;height:38px;background:var(--g400);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:9px}
+.logo-name{font-family:'Playfair Display',serif;color:var(--white);font-size:19px;line-height:1.1}
+.logo-tag{color:var(--g300);font-size:10px;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;margin-top:1px}
+.sidebar-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:3px}
+.nav-sec{font-size:9.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.3);padding:10px 8px 5px}
+.nav-btn{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:7px;border:none;background:none;width:100%;text-align:left;color:rgba(255,255,255,.6);font-size:13.5px;font-weight:500;transition:all var(--tr);text-decoration:none}
+.nav-btn:hover{background:rgba(255,255,255,.07);color:var(--white)}
+.nav-btn.active{background:var(--g400);color:var(--white);font-weight:600}
+.nav-btn .ni{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.sidebar-user{padding:14px 10px;border-top:1px solid rgba(255,255,255,.07)}
+.user-pill{display:flex;align-items:center;gap:9px;padding:9px 11px;background:rgba(255,255,255,.05);border-radius:8px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--g400);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--white);flex-shrink:0}
+.u-name{color:var(--white);font-size:12.5px;font-weight:600;line-height:1.2}
+.u-role{color:var(--g300);font-size:10.5px}
+.logout-btn{display:flex;align-items:center;gap:8px;padding:8px 11px;margin-top:6px;border:none;background:none;color:rgba(255,255,255,.4);font-size:12px;cursor:pointer;border-radius:7px;transition:all var(--tr);width:100%;text-decoration:none}
+.logout-btn:hover{color:var(--warn);background:rgba(231,111,81,.08)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:var(--topbar);background:var(--white);border-bottom:1px solid var(--gray200);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Playfair Display',serif;font-size:19px;color:var(--g800)}
+.topbar-sub{font-size:11.5px;color:var(--gray400);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:600}
+.chip-green{background:var(--g100);color:var(--g700)}
+.chip-warn{background:var(--warn-l);color:var(--warn-d)}
+.chip-amber{background:var(--amber-l);color:#9a5c0f}
+.content{flex:1;padding:24px;overflow-y:auto}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--gray200);margin-bottom:18px}
+.card-head{padding:16px 20px 12px;border-bottom:1px solid var(--gray200);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-family:'Playfair Display',serif;font-size:15px;color:var(--g800)}
+.card-body{padding:18px 20px}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat-card{background:var(--white);border-radius:var(--r);padding:18px;border:1px solid var(--gray200);box-shadow:var(--sh);position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sc-green::after{background:var(--g400)}.sc-warn::after{background:var(--warn)}.sc-amber::after{background:var(--amber)}.sc-dark::after{background:var(--g800)}
+.stat-ico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:12px}
+.ico-green{background:var(--g100)}.ico-warn{background:var(--warn-l)}.ico-amber{background:var(--amber-l)}.ico-dark{background:var(--g100)}
+.stat-val{font-family:'Playfair Display',serif;font-size:26px;color:var(--g800);line-height:1;margin-bottom:3px}
+.stat-lbl{font-size:11.5px;color:var(--gray400);font-weight:500}
+.trend-up{font-size:11px;font-weight:600;color:var(--g400);margin-top:7px}
+.trend-dn{font-size:11px;font-weight:600;color:var(--warn);margin-top:7px}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.g64{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:18px}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;padding:9px 13px;font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gray400);background:var(--gray50);border-bottom:1px solid var(--gray200)}
+.tbl td{padding:11px 13px;font-size:13px;border-bottom:1px solid var(--gray200);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:var(--gray50)}
+
+/* BADGE */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700}
+.b-high{background:var(--warn-l);color:var(--warn-d)}
+.b-med{background:var(--amber-l);color:#9a5c0f}
+.b-low{background:var(--g100);color:var(--g700)}
+.b-pending{background:#ede9fe;color:#5b21b6}
+.b-active{background:var(--g100);color:var(--g700)}
+.b-rejected{background:var(--warn-l);color:var(--warn-d)}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:12px}
+.prog-top{display:flex;justify-content:space-between;font-size:12px;color:var(--gray500);margin-bottom:5px}
+.prog-track{height:7px;background:var(--gray200);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px}
+.pf-g{background:var(--g400)}.pf-w{background:var(--warn)}.pf-a{background:var(--amber)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:7px;font-size:13px;font-weight:600;border:none;transition:all var(--tr);cursor:pointer;text-decoration:none}
+.btn-p{background:var(--g600);color:var(--white)}.btn-p:hover{background:var(--g800)}
+.btn-o{background:transparent;color:var(--g600);border:1.5px solid var(--g300)}.btn-o:hover{background:var(--g50)}
+.btn-d{background:var(--warn-l);color:var(--warn-d)}.btn-d:hover{background:#f9c0b3}
+.btn-s{padding:5px 12px;font-size:11.5px}
+.btn-approve{background:var(--g100);color:var(--g700)}.btn-approve:hover{background:var(--g200)}
+.btn-reject{background:var(--warn-l);color:var(--warn-d)}.btn-reject:hover{background:#f9c0b3}
+
+/* ALERTS */
+.alert{border-radius:8px;padding:11px 14px;display:flex;align-items:flex-start;gap:9px;font-size:12.5px;margin-bottom:14px}
+.alert-w{background:var(--warn-l);color:var(--warn-d);border:1px solid #f9c0b3}
+.alert-i{background:var(--g50);color:var(--g700);border:1px solid var(--g200)}
+.alert-s{background:var(--g100);color:var(--g700);border:1px solid var(--g200)}
+
+/* FLASH MESSAGES */
+.flash-wrap{padding:0 24px;padding-top:14px}
+.flash{padding:11px 16px;border-radius:8px;font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.flash-success{background:var(--g100);color:var(--g700);border:1px solid var(--g200)}
+.flash-error{background:var(--warn-l);color:var(--warn-d);border:1px solid #f9c0b3}
+.flash-warning{background:var(--amber-l);color:#9a5c0f;border:1px solid #f4c990}
+
+/* FORM */
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11.5px;font-weight:600;color:var(--gray500);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.form-control{width:100%;padding:10px 13px;border:1.5px solid var(--gray200);border-radius:8px;font-size:13.5px;color:var(--gray900);background:var(--white);transition:border-color var(--tr);outline:none}
+.form-control:focus{border-color:var(--g400)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--gray200);border-radius:var(--r);padding:40px 20px;text-align:center;cursor:pointer;transition:all var(--tr);background:var(--gray50)}
+.upload-zone:hover{border-color:var(--g400);background:var(--g50)}
+.upload-icon{font-size:36px;margin-bottom:10px}
+.upload-title{font-family:'Playfair Display',serif;font-size:17px;color:var(--g800);margin-bottom:5px}
+.upload-sub{font-size:12px;color:var(--gray400)}
+
+/* PREV GRID */
+.prev-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.prev-item{position:relative;border-radius:7px;overflow:hidden;aspect-ratio:1;background:var(--gray200)}
+.prev-item img{width:100%;height:100%;object-fit:cover}
+.prev-rm{position:absolute;top:4px;right:4px;width:20px;height:20px;background:rgba(0,0,0,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:11px;cursor:pointer;border:none}
+.prev-badge{position:absolute;bottom:4px;left:4px;padding:2px 6px;border-radius:4px;font-size:9.5px;font-weight:700}
+
+/* TIMELINE */
+.timeline{display:flex;flex-direction:column}
+.tl-item{display:flex;gap:12px;padding-bottom:16px;position:relative}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{width:9px;height:9px;border-radius:50%;background:var(--g400);margin-top:4px;flex-shrink:0;z-index:1}
+.tl-item::before{content:'';position:absolute;left:4px;top:12px;bottom:0;width:1px;background:var(--gray200)}
+.tl-item:last-child::before{display:none}
+.tl-date{font-size:10.5px;color:var(--gray400);margin-bottom:1px}
+.tl-text{font-size:12.5px;color:var(--gray700)}
+
+/* PENDING USER CARD */
+.pu-card{background:var(--white);border:1px solid var(--gray200);border-radius:9px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:10px;transition:box-shadow var(--tr)}
+.pu-card:hover{box-shadow:var(--sh)}
+.pu-info{flex:1}
+.pu-name{font-weight:600;font-size:13.5px;color:var(--g800)}
+.pu-meta{font-size:11.5px;color:var(--gray400);margin-top:2px}
+.pu-actions{display:flex;gap:7px}
+
+/* DATA ROW */
+.data-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray200);font-size:12.5px}
+.data-row:last-child{border-bottom:none}
+.dr-lbl{color:var(--gray500)}.dr-val{font-weight:600;color:var(--g800)}
+
+/* INNER TABS */
+.i-tabs{display:flex;gap:3px;background:var(--gray100);padding:3px;border-radius:8px;width:fit-content;margin-bottom:18px}
+.i-tab{padding:6px 15px;border-radius:6px;font-size:12.5px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--gray500);transition:all var(--tr)}
+.i-tab.active{background:var(--white);color:var(--g800);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+/* CITY CARD */
+.city-card{background:var(--white);border-radius:var(--r);border:1px solid var(--gray200);box-shadow:var(--sh);overflow:hidden}
+.city-card-top{padding:14px 16px 10px;background:linear-gradient(90deg,var(--g800),var(--g600));color:white}
+.city-name{font-family:'Playfair Display',serif;font-size:14px;margin-bottom:2px}
+.city-sub{font-size:10px;opacity:.7}
+.city-card-body{padding:12px 16px}
+.city-stat-row{display:flex;justify-content:space-between;margin-bottom:10px}
+.city-stat{text-align:center}
+.city-stat-val{font-family:'Playfair Display',serif;font-size:18px;color:var(--g800)}
+.city-stat-lbl{font-size:10px;color:var(--gray400)}
+
+/* SEARCH */
+.search-wrap{position:relative;flex:1}
+.search-input{width:100%;padding:9px 13px 9px 32px;border:1.5px solid var(--gray200);border-radius:7px;font-size:13px;outline:none;transition:border-color var(--tr)}
+.search-input:focus{border-color:var(--g400)}
+.search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gray400);pointer-events:none}
+.filter-bar{display:flex;gap:9px;margin-bottom:18px;align-items:center}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--gray200);border-radius:3px}
+</style>
+{% block extra_style %}{% endblock %}
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">🥥</div>
+    <div class="logo-name">CocoWatch</div>
+    <div class="logo-tag">{% if current_user.role == 'admin' %}Super Administrator{% else %}DA Field Officer{% endif %}</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    {% if current_user.role == 'admin' %}
+    <div class="nav-sec">Overview</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-btn {% if request.endpoint == 'admin_dashboard' %}active{% endif %}"><span class="ni">🗺️</span>All Cities</a>
+    <a href="{{ url_for('admin_pending') }}" class="nav-btn {% if request.endpoint == 'admin_pending' %}active{% endif %}"><span class="ni">⏳</span>Pending Users</a>
+    <a href="{{ url_for('admin_officers') }}" class="nav-btn {% if request.endpoint == 'admin_officers' %}active{% endif %}"><span class="ni">👤</span>All Officers</a>
+    {% else %}
+    <div class="nav-sec">Main</div>
+    <a href="{{ url_for('dashboard') }}" class="nav-btn {% if request.endpoint == 'dashboard' %}active{% endif %}"><span class="ni">📊</span>Dashboard</a>
+    <a href="{{ url_for('capture') }}"   class="nav-btn {% if request.endpoint == 'capture'   %}active{% endif %}"><span class="ni">📷</span>Capture</a>
+    <a href="{{ url_for('records') }}"   class="nav-btn {% if request.endpoint == 'records'   %}active{% endif %}"><span class="ni">📋</span>Records</a>
+    <a href="{{ url_for('reports') }}"   class="nav-btn {% if request.endpoint == 'reports'   %}active{% endif %}"><span class="ni">📄</span>Field Reports</a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-user">
+    <div class="user-pill">
+      <div class="avatar">{{ current_user.initials() }}</div>
+      <div>
+        <div class="u-name">{{ current_user.full_name() }}</div>
+        <div class="u-role">{{ current_user.city }}</div>
+      </div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="logout-btn">🚪 Sign Out</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+      <div class="topbar-sub">{{ current_user.city }} · {{ now.strftime('%B %d, %Y') }}</div>
+    </div>
+    <div class="topbar-right">
+      <span class="chip chip-green">📍 {{ current_user.city }}</span>
+      {% block topbar_chips %}{% endblock %}
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-wrap">
+      {% for cat, msg in messages %}
+      <div class="flash flash-{{ cat }}">
+        {% if cat == 'success' %}✅{% elif cat == 'error' %}❌{% else %}⚠️{% endif %} {{ msg }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="content">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

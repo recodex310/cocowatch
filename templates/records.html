@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Records{% endblock %}
+{% block page_title %}Records{% endblock %}
+{% block topbar_chips %}<span class="chip chip-green">{{ records|length }} Total Records</span>{% endblock %}
+
+{% block content %}
+<div class="filter-bar">
+  <div class="search-wrap">
+    <span class="search-ico">🔍</span>
+    <input class="search-input" type="text" placeholder="Search by sector, date, or risk level…" oninput="filterTable(this.value)"/>
+  </div>
+  <select class="form-control" style="width:auto" onchange="filterBySector(this.value)">
+    <option value="">All Sectors</option>
+    <option>Sector A – South</option>
+    <option>Sector B – North</option>
+    <option>Sector C – East</option>
+    <option>Sector D – West</option>
+  </select>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <span class="card-title">Capture Records</span>
+    <span style="font-size:12px;color:var(--gray400)">Showing <strong id="rec-count">{{ records|length }}</strong> records</span>
+  </div>
+  <div class="card-body" style="padding:0">
+    <table class="tbl" id="rec-table">
+      <thead>
+        <tr>
+          <th>Record ID</th>
+          <th>Date</th>
+          <th>Sector</th>
+          <th>Images</th>
+          <th>Healthy</th>
+          <th>Abnormal</th>
+          <th>Health Rate</th>
+          <th>Risk Level</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="rec-body">
+        {% for r in records %}
+        <tr>
+          <td style="color:var(--g600);font-weight:700;font-size:12px">{{ r.record_id() }}</td>
+          <td>{{ r.captured_at.strftime('%b %d, %Y') }}</td>
+          <td>{{ r.sector }}</td>
+          <td>{{ r.total_images }}</td>
+          <td style="color:var(--g500);font-weight:600">{{ r.healthy_pct }}%</td>
+          <td style="color:var(--warn);font-weight:600">{{ r.abnormal_pct }}%</td>
+          <td>
+            <span style="height:5px;background:var(--gray200);border-radius:3px;overflow:hidden;width:70px;display:inline-block;vertical-align:middle;margin-right:5px">
+              <span style="display:block;height:100%;border-radius:3px;width:{{ r.healthy_pct }}%;background:{{ 'var(--warn)' if r.risk_level == 'High' else 'var(--amber)' if r.risk_level == 'Medium' else 'var(--g400)' }}"></span>
+            </span>
+            {{ r.healthy_pct }}%
+          </td>
+          <td><span class="badge {{ 'b-high' if r.risk_level == 'High' else 'b-med' if r.risk_level == 'Medium' else 'b-low' }}">{{ r.risk_level }}</span></td>
+          <td style="color:var(--gray400);font-size:12px">{{ r.notes or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" style="text-align:center;padding:30px;color:var(--gray400)">No records yet. <a href="{{ url_for('capture') }}" style="color:var(--g500);font-weight:600">Capture some images!</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable(q) {
+  const rows = document.querySelectorAll('#rec-body tr');
+  let count  = 0;
+  rows.forEach(row => {
+    const match = row.textContent.toLowerCase().includes(q.toLowerCase());
+    row.style.display = match ? '' : 'none';
+    if (match) count++;
+  });
+  document.getElementById('rec-count').textContent = count;
+}
+
+function filterBySector(val) {
+  const rows = document.querySelectorAll('#rec-body tr');
+  let count  = 0;
+  rows.forEach(row => {
+    const match = !val || row.textContent.includes(val);
+    row.style.display = match ? '' : 'none';
+    if (match) count++;
+  });
+  document.getElementById('rec-count').textContent = count;
+}
+</script>
+{% endblock %}

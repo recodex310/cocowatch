@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Manage Officers{% endblock %}
+{% block page_title %}Field Officer Directory{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-head">
+        <span class="card-title">All Registered Officers</span>
+    </div>
+    <div class="card-body" style="padding:0">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>ID</th>
+                    <th>City</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in officers %}
+                <tr>
+                    <td>{{ o.full_name() }}</td>
+                    <td><code>{{ o.employee_id }}</code></td>
+                    <td>{{ o.city }}</td>
+                    <td>
+                        <span class="badge {% if o.status=='approved' %}b-low{% elif o.status=='pending' %}b-med{% else %}b-high{% endif %}">
+                            {{ o.status|capitalize }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

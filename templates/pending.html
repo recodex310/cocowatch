@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Pending Approval{% endblock %}
+{% block extra_style %}
+<style>
+body{background:linear-gradient(135deg,var(--g800) 0%,var(--g600) 50%,var(--g400) 100%)}
+.auth-box{background:var(--white);border-radius:var(--r-lg);box-shadow:var(--sh-lg);width:100%;max-width:400px;overflow:hidden;animation:slideUp .3s ease;text-align:center}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.auth-top{background:var(--g800);padding:24px 32px 20px;text-align:center}
+.auth-logo{font-size:28px;margin-bottom:6px}
+.auth-title{font-family:'Playfair Display',serif;color:var(--white);font-size:20px;margin-bottom:3px}
+.auth-sub{color:var(--g300);font-size:12px}
+.auth-body{padding:28px 32px 32px}
+.pending-icon{font-size:48px;margin-bottom:12px}
+.pending-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--g800);margin-bottom:6px}
+.pending-sub{font-size:13px;color:var(--gray500);line-height:1.6;margin-bottom:20px}
+.btn-full{width:100%;padding:11px;border:none;border-radius:8px;font-size:14px;font-weight:600;transition:all var(--tr);cursor:pointer;text-decoration:none;display:block;text-align:center}
+.btn-outline{background:transparent;color:var(--g600);border:1.5px solid var(--g400)}.btn-outline:hover{background:var(--g50)}
+</style>
+{% endblock %}
+{% block auth_content %}
+<div style="width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--g800) 0%,var(--g600) 50%,var(--g400) 100%);padding:24px">
+  <div class="auth-box">
+    <div class="auth-top">
+      <div class="auth-logo">🥥</div>
+      <div class="auth-title">CocoWatch</div>
+      <p class="auth-sub">Registration Status</p>
+    </div>
+    <div class="auth-body">
+      <div class="pending-icon">⏳</div>
+      <h3 class="pending-title">Awaiting Admin Approval</h3>
+      <p class="pending-sub">Your account has been submitted and is pending verification by the DA administrator. You will be notified once approved.</p>
+      <div style="background:var(--g50);border-radius:9px;padding:14px;margin-bottom:18px;text-align:left">
+        <div class="data-row"><span class="dr-lbl">Name</span><span class="dr-val">{{ name }}</span></div>
+        <div class="data-row"><span class="dr-lbl">City</span><span class="dr-val">{{ city }}</span></div>
+        <div class="data-row"><span class="dr-lbl">Status</span><span><span class="badge b-pending">Pending</span></span></div>
+      </div>
+      <a href="{{ url_for('login') }}" class="btn-full btn-outline">← Back to Login</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

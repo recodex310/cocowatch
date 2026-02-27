@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Field Reports{% endblock %}
+{% block page_title %}Field Reports{% endblock %}
+
+{% block content %}
+<div class="i-tabs">
+  <button class="i-tab active" onclick="switchTab(this,'tab-monthly')">Monthly Reports</button>
+  <button class="i-tab" onclick="switchTab(this,'tab-sector')">Sector Reports</button>
+</div>
+
+<!-- MONTHLY TAB -->
+<div id="tab-monthly">
+  {% if monthly %}
+  <div class="g3">
+    {% for period, data in monthly.items() %}
+    {% set total = data.total %}
+    {% set h_pct = ((data.healthy / total * 100) | round(1)) if total else 0 %}
+    {% set a_pct = ((data.abnormal / total * 100) | round(1)) if total else 0 %}
+    {% set risk = 'High' if a_pct >= 50 else 'Medium' if a_pct >= 25 else 'Low' %}
+    <div class="rep-card">
+      <div class="rep-top">
+        <div class="rep-badge-w">Monthly Report</div>
+        <div class="rep-ttl">{{ period }}</div>
+        <div class="rep-dt">{{ total }} images analyzed</div>
+      </div>
+      <div class="rep-body">
+        <div class="rep-meta">
+          <div class="rep-m-item"><strong>{{ total }}</strong>Images</div>
+          <div class="rep-m-item"><strong style="color:var(--g400)">{{ h_pct }}%</strong>Healthy</div>
+          <div class="rep-m-item"><strong style="color:var(--warn)">{{ a_pct }}%</strong>Abnormal</div>
+        </div>
+        <span class="badge {{ 'b-high' if risk == 'High' else 'b-med' if risk == 'Medium' else 'b-low' }}">{{ risk }} Risk</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card"><div class="card-body" style="text-align:center;padding:40px;color:var(--gray400)">No monthly data yet. Start capturing images to generate reports.</div></div>
+  {% endif %}
+</div>
+
+<!-- SECTOR TAB -->
+<div id="tab-sector" style="display:none">
+  <div class="card">
+    <div class="card-head"><span class="card-title">Sector-Level Reports</span></div>
+    <div class="card-body" style="padding-top:0">
+      {% if sector_data %}
+      <table class="tbl">
+        <thead><tr><th>Sector</th><th>Images</th><th>Healthy</th><th>Abnormal</th><th>Health Rate</th><th>Risk Level</th></tr></thead>
+        <tbody>
+          {% for sector, data in sector_data.items() %}
+          {% set total = data.total %}
+          {% set h_pct = ((data.healthy / total * 100) | round(1)) if total else 0 %}
+          {% set a_pct = ((data.abnormal / total * 100) | round(1)) if total else 0 %}
+          {% set risk = 'High' if a_pct >= 50 else 'Medium' if a_pct >= 25 else 'Low' %}
+          <tr>
+            <td><strong>{{ sector }}</strong></td>
+            <td>{{ total }}</td>
+            <td style="color:var(--g500);font-weight:600">{{ h_pct }}%</td>
+            <td style="color:var(--warn);font-weight:600">{{ a_pct }}%</td>
+            <td>
+              <span style="height:5px;background:var(--gray200);border-radius:3px;overflow:hidden;width:70px;display:inline-block;vertical-align:middle;margin-right:5px">
+                <span style="display:block;height:100%;border-radius:3px;width:{{ h_pct }}%;background:{{ 'var(--warn)' if risk == 'High' else 'var(--amber)' if risk == 'Medium' else 'var(--g400)' }}"></span>
+              </span>
+              {{ h_pct }}%
+            </td>
+            <td><span class="badge {{ 'b-high' if risk == 'High' else 'b-med' if risk == 'Medium' else 'b-low' }}">{{ risk }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div style="text-align:center;padding:30px;color:var(--gray400)">No sector data yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function switchTab(btn, id) {
+  document.querySelectorAll('.i-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  ['tab-monthly','tab-sector'].forEach(tid => {
+    document.getElementById(tid).style.display = tid === id ? 'block' : 'none';
+  });
+}
+</script>
+{% endblock %}

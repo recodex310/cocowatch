@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+cocowatch.db
+static/uploads/*
+dataset/

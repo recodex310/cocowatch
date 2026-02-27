@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Provincial Overview{% endblock %}
+
+{% block topbar_chips %}
+<span class="chip chip-green">System Administrator</span>
+{% if pending_count > 0 %}
+<a href="{{ url_for('admin_pending') }}" style="text-decoration:none">
+    <span class="chip chip-warn">{{ pending_count }} Pending Approval</span>
+</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="stats-row">
+    <div class="stat-card sc-dark">
+        <div class="stat-ico ico-dark"></div>
+        <div class="stat-val">{{ officers|length }}</div>
+        <div class="stat-lbl">Active Field Officers</div>
+    </div>
+    <div class="stat-card sc-green">
+        <div class="stat-ico ico-green"></div>
+        <div class="stat-val">{{ total_images }}</div>
+        <div class="stat-lbl">Total Images Analyzed</div>
+    </div>
+    <div class="stat-card sc-green">
+        <div class="stat-ico ico-green"></div>
+        <div class="stat-val">{{ healthy_pct }}%</div>
+        <div class="stat-lbl">Overall Health Rate</div>
+    </div>
+    <div class="stat-card sc-amber">
+        <div class="stat-ico ico-amber"></div>
+        <div class="stat-val">{{ total_cities }}</div>
+        <div class="stat-lbl">Monitored Municipalities</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <span class="card-title">City & Municipality Performance</span>
+    </div>
+    <div class="card-body" style="padding:0">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th>City/Municipality</th>
+                    <th>Total Captures</th>
+                    <th>Healthy</th>
+                    <th>Abnormal</th>
+                    <th>Avg. Health Rate</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for city, data in city_data.items() %}
+                {% set total = data.healthy + data.abnormal %}
+                {% set h_pct = ((data.healthy / total * 100) | round(1)) if total > 0 else 0 %}
+                <tr>
+                    <td><strong>{{ city }}</strong></td>
+                    <td>{{ total }}</td>
+                    <td>{{ data.healthy }}</td>
+                    <td>{{ data.abnormal }}</td>
+                    <td>
+                        <div class="prog-track" style="width: 80px; display: inline-block; vertical-align: middle; margin-right: 8px;">
+                            <div class="prog-fill pf-g" style="width: {{ h_pct }}%"></div>
+                        </div>
+                        {{ h_pct }}%
+                    </td>
+                    <td>
+                        <span class="badge {{ 'b-low' if h_pct > 75 else 'b-med' if h_pct > 50 else 'b-high' }}">
+                            {{ 'Stable' if h_pct > 75 else 'Monitor' if h_pct > 50 else 'Critical' }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

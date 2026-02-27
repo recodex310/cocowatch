@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Pending Approvals{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="card mb">
+    <div class="card-head">
+        <span class="card-title">Pending Verifications ({{ pending|length }})</span>
+        <span class="badge b-med">Awaiting Action</span>
+    </div>
+    <div class="card-body" style="padding:0">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th>Officer Name</th>
+                    <th>Employee ID</th>
+                    <th>Position</th>
+                    <th>City/Municipality</th>
+                    <th>Applied On</th>
+                    <th style="text-align:right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in pending %}
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:10px">
+                            <div class="avatar">{{ u.initials() }}</div>
+                            <strong>{{ u.full_name() }}</strong>
+                        </div>
+                    </td>
+                    <td><code>{{ u.employee_id }}</code></td>
+                    <td>{{ u.position }}</td>
+                    <td>{{ u.city }}</td>
+                    <td style="color:var(--gray400)">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td style="text-align:right">
+                        <a href="{{ url_for('approve_user', uid=u.id) }}" class="badge b-low" style="text-decoration:none; margin-right:5px">Approve</a>
+                        <a href="{{ url_for('reject_user', uid=u.id) }}" class="badge b-high" style="text-decoration:none">Reject</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:40px; color:var(--gray400)">
+                        No pending registration requests at this time.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <span class="card-title">Recent Activity</span>
+    </div>
+    <div class="card-body" style="padding:0">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Location</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in approved %}
+                <tr>
+                    <td>{{ u.full_name() }}</td>
+                    <td>{{ u.city }}</td>
+                    <td>{{ u.position }}</td>
+                    <td><span class="badge b-low">Approved</span></td>
+                </tr>
+                {% endfor %}
+                {% for u in rejected %}
+                <tr>
+                    <td>{{ u.full_name() }}</td>
+                    <td>{{ u.city }}</td>
+                    <td>{{ u.position }}</td>
+                    <td><span class="badge b-high">Rejected</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
